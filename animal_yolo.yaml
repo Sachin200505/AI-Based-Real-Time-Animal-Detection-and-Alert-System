@@ -1,0 +1,6 @@
+path: animal_yolo_dataset
+train: train/images
+val: val/images
+
+nc: 5
+names: ["cheetah", "jaguar", "leopard", "lion", "tiger"]

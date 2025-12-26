@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Animal Detection</title>
+
+    <!-- Mobile viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #EBE8FC;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 900px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #4b3b6b;
+            margin-bottom: 16px;
+            font-size: 1.6rem;
+        }
+
+        .card {
+            background: #DDD5F3;
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        img {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 12px;
+            border: 3px solid #B19CD7;
+            background: #CEC2EB;
+        }
+
+        .controls {
+            margin-top: 16px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: #B19CD7;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 140px;
+        }
+
+        button:hover {
+            background: #C0AFE2;
+        }
+
+        .status {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #4b3b6b;
+        }
+
+        .alert {
+            margin-top: 16px;
+            padding: 14px;
+            background: #B19CD7;
+            border-radius: 12px;
+            color: #2f234a;
+            font-weight: 500;
+            display: none;
+            box-shadow: 0 0 15px rgba(177,156,215,0.6);
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ---------- MOBILE OPTIMIZATION ---------- */
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            button {
+                width: 100%;
+                font-size: 14px;
+            }
+
+            .controls {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+    <h1>🐾 Live Animal Detection</h1>
+
+    <div class="card">
+        <img id="videoFeed" alt="Camera feed will appear here">
+
+        <div class="controls">
+            <button onclick="startCamera()">Start Camera</button>
+            <button onclick="stopCamera()">Stop Camera</button>
+        </div>
+
+        <div class="status" id="status">Status: Stopped</div>
+        <div class="alert" id="alertBox"></div>
+    </div>
+</div>
+
+<script>
+    let lastAnimal = null;
+
+    function startCamera() {
+        fetch("/start", { method: "POST" }).then(() => {
+            document.getElementById("videoFeed").src = "/video";
+            document.getElementById("status").innerText = "Status: Running";
+        });
+    }
+
+    function stopCamera() {
+        fetch("/stop", { method: "POST" }).then(() => {
+            document.getElementById("videoFeed").src = "";
+            document.getElementById("status").innerText = "Status: Stopped";
+        });
+    }
+
+    function checkAlert() {
+        fetch("/alert")
+            .then(res => res.json())
+            .then(data => {
+                if (data.animal && data.animal !== lastAnimal) {
+                    lastAnimal = data.animal;
+
+                    const alertBox = document.getElementById("alertBox");
+                    alertBox.innerText = `⚠️ ${data.animal.toUpperCase()} detected`;
+                    alertBox.style.display = "block";
+
+                    setTimeout(() => {
+                        alertBox.style.display = "none";
+                    }, 4000);
+                }
+            });
+    }
+
+    setInterval(checkAlert, 1500);
+</script>
+</body>
+</html>
